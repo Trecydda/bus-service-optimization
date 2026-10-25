@@ -12,19 +12,25 @@ pip install -r requirements.txt
 python main.py && python -m pytest
 ```
 
-Пересобрать граф из сырых данных (нужна папка `cheb_data/` от парсера):
+Пересобрать граф из сырых данных (нужна папка `cheb_data/` от парсера). Машины маршрутов
+из `fleet.excluded_routes` (config/baseline.yaml) в граф не попадают, оторванные от города
+компоненты (> 1 км) удаляются:
 
 ```bash
 python -m src.graph_builder
 ```
 
 Сбор сырых данных с buscheb.ru: `python -m src.bus_parser`.
+Ночной снапшот для поиска депо: `python -m src.bus_parser --night --snapshots 10 --interval 60`.
+Таблицы машин из снапшота: `python -m src.snapshot [путь к снапшоту]`.
+Карта графа модели (депо, склад): `python -m src.viz` — сохраняет `results/graph_map.html`
+и открывает её через `http://localhost:8765` (подложка OpenStreetMap не грузится из файла напрямую).
 
 ## Структура
 
 | Каталог | Содержимое |
 |---|---|
-| `data/` | граф G: `nodes.csv`, `edges.csv` |
+| `data/` | граф G: `nodes.csv`, `edges.csv`; машины: `vehicles.csv`, `route_fleet.csv` |
 | `config/` | конфигурации сценариев (YAML) |
 | `src/` | графовый, марковский и имитационный модули |
 | `tests/` | тесты pytest |
@@ -47,5 +53,21 @@ python -m src.graph_builder
 |---|---|---|
 | `source`, `target` | `stid` начала и конца | — |
 | `weight` | расстояние по прямой (формула гаверсинуса) | м |
-| `n_routes` | число маршрутов, проходящих по ребру | шт. |
-| `routes` | ID маршрутов через `;` | — |
+| `n_routes` | число машин, прошедших по ребру (сырые JSON — прогнозы отдельных машин) | шт. |
+| `routes` | ID машин (vid) через `;` | — |
+
+`data/vehicles.csv` — машины на линии по снапшоту (`src/snapshot.py`):
+
+| Поле | Описание | Единицы |
+|---|---|---|
+| `vid` | ID машины на buscheb.ru | — |
+| `rid`, `rnum` | ID и номер маршрута | — |
+| `gos_num` | госномер (автобус) или бортовой номер (троллейбус) | — |
+| `type` | `bus` / `trolleybus` | — |
+| `lat`, `lng` | средняя позиция за снапшот | градусы WGS-84 |
+| `n_obs` | число снимков с этой машиной | шт. |
+| `moved_m` | смещение за снапшот (< 5 м — стоит) | м |
+
+`data/route_fleet.csv` — `rnum`, `n_vehicles` (машин на маршруте), `type` (преобладающий тип).
+
+Параметры модели и их источники — `config/baseline.yaml`; обоснование — `report/glava1_predmetnaya_oblast.md`.

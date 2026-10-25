@@ -12,6 +12,7 @@ OUT_NODES = DATA_DIR / "nodes.csv"
 OUT_EDGES = DATA_DIR / "edges.csv"
 
 ROUTES_SEP = ";"  # разделитель списка маршрутов в edges.csv
+MAX_GAP_M = 1000  # компонента дальше от основной — пригород, оторванный исключением маршрутов
 
 
 def haversine(lat1, lng1, lat2, lng2):
@@ -38,11 +39,15 @@ def stop_coords(stop):
     return parse_coord(stop["lat0"]), parse_coord(stop["lng0"])
 
 
-def load_route_data(raw_dir=RAW_DIR):
-    """Загружает все непустые маршруты из JSON-файлов"""
+def load_route_data(raw_dir=RAW_DIR, exclude=()):
+    """
+    Загружает все непустые прогнозы из JSON-файлов. Файл = одна машина
+    (имя — vid), её прогноз — оставшаяся часть рейса. exclude — vid, которые пропускаем.
+    """
+    exclude = set(exclude)
     all_routes = []
     for file_path in pathlib.Path(raw_dir).glob("*.json"):
-        if file_path.name == "all.json":
+        if file_path.name == "all.json" or file_path.stem in exclude:
             continue
         with open(file_path, "r", encoding="utf-8") as f:
             try:
@@ -66,15 +71,34 @@ def add_route_edge(G, u, v, distance, route_id):
     G[u][v]["n_routes"] = len(G[u][v]["routes"])
 
 
-def build_graph(raw_dir=RAW_DIR, save=True):
+def drop_detached(G, max_gap_m=MAX_GAP_M):
     """
-    Строит граф остановок из данных маршрутов.
+    Удаляет компоненты связности, отстоящие от самой большой дальше max_gap_m.
+    Ближние оставляем: бригада доедет до них по рёбрам близости (граф G, этап 3).
+    """
+    comps = sorted(nx.weakly_connected_components(G), key=len, reverse=True)
+    main = [G.nodes[n] for n in comps[0]]
+    dropped = []
+    for comp in comps[1:]:
+        gap = min(haversine(G.nodes[a]["lat"], G.nodes[a]["lng"], b["lat"], b["lng"])
+                  for a in comp for b in main)
+        if gap > max_gap_m:
+            dropped.append(G.nodes[next(iter(comp))]["name"])
+            G.remove_nodes_from(comp)
+    return dropped
 
-    DiGraph: одно ребро на пару остановок, маршруты — в атрибуте routes,
+
+def build_graph(raw_dir=RAW_DIR, save=True, exclude=(), max_gap_m=MAX_GAP_M):
+    """
+    Строит граф остановок из прогнозов машин.
+
+    DiGraph: одно ребро на пару остановок, vid проехавших машин — в атрибуте routes,
     их число — n_routes (сила связи). Рёбра двунаправленные: граф описывает
     перемещение ремонтной бригады по улично-дорожной сети, а не движение автобуса.
+    exclude — vid машин неучитываемых маршрутов: их перегоны и остановки в граф не попадут.
+    max_gap_m — порог drop_detached; None — оторванные компоненты не удалять.
     """
-    routes = load_route_data(raw_dir)
+    routes = load_route_data(raw_dir, exclude)
     G = nx.DiGraph()
 
     for route_id, route_data in routes:
@@ -95,11 +119,15 @@ def build_graph(raw_dir=RAW_DIR, save=True):
             add_route_edge(G, st_from, st_to, distance, route_id)
             add_route_edge(G, st_to, st_from, distance, route_id)
 
+    if max_gap_m is not None:
+        for name in drop_detached(G, max_gap_m):
+            print(f"Удалена оторванная компонента (в т. ч. «{name}»)")
+
     if save:
         save_graph_csv(G)
 
     print(f"Построен граф: узлов {G.number_of_nodes()}, рёбер {G.number_of_edges()}, "
-          f"маршрутов {len(routes)}")
+          f"машин {len(routes)}")
     return G
 
 
@@ -140,4 +168,8 @@ def load_graph_csv(nodes_path=OUT_NODES, edges_path=OUT_EDGES):
 
 
 if __name__ == "__main__":
-    build_graph()
+    # Импорт здесь: config сам импортирует ROOT из этого модуля
+    from src.config import load_config
+    from src.snapshot import excluded_vids
+
+    build_graph(exclude=excluded_vids(load_config().fleet))

@@ -1,3 +1,4 @@
+import argparse
 import json
 import time
 import csv
@@ -66,6 +67,42 @@ class TransportParser:
 
             context.close()
             print(f"[✓] Работа завершена. Данные в {self.snapshot_csv} и {self.forecasts_csv}")
+
+    def run_snapshots(self, n_snapshots: int, interval_s: float):
+        """Серия снимков без прогнозов — для поиска депо по ночному отстою (src/snapshot.py)"""
+        saved, last_save = 0, 0.0
+        with sync_playwright() as p:
+            context = p.chromium.launch_persistent_context(
+                self.profile_dir,
+                headless=False,
+                args=['--disable-blink-features=AutomationControlled']
+            )
+            page = context.new_page()
+
+            def handle_response(response):
+                nonlocal saved, last_save
+                if "getVehiclesMarkers.php" not in response.url or saved >= n_snapshots:
+                    return
+                if time.time() - last_save < interval_s:
+                    return
+                try:
+                    anims = response.json().get("anims", [])
+                except Exception:
+                    return
+                if anims:
+                    self.vehicles_data = anims
+                    self._save_snapshot_to_csv()
+                    saved, last_save = saved + 1, time.time()
+                    print(f"[✓] Снимок {saved}/{n_snapshots}: {len(anims)} объектов.")
+
+            page.on("response", handle_response)
+            print(f"[→] Переход на {self.base_url}...")
+            page.goto(self.base_url, wait_until="networkidle")
+            # Сайт сам опрашивает getVehiclesMarkers.php, ждём нужное число снимков
+            while saved < n_snapshots:
+                page.wait_for_timeout(1000)
+            context.close()
+            print(f"[✓] Готово. Снимки в {self.snapshot_csv}")
 
     def _save_snapshot_to_csv(self):
         ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -146,5 +183,16 @@ class TransportParser:
                 })
 
 if __name__ == "__main__":
-    parser = TransportParser(city_name="cheboksary", base_url="https://buscheb.ru/")
-    parser.run()
+    args = argparse.ArgumentParser(description="Сбор данных с buscheb.ru")
+    args.add_argument("--night", action="store_true",
+                      help="только серия снимков машин (запускать ночью, 0:00–5:00)")
+    args.add_argument("--snapshots", type=int, default=10, help="число снимков в режиме --night")
+    args.add_argument("--interval", type=float, default=60, help="пауза между снимками, с")
+    opts = args.parse_args()
+
+    if opts.night:
+        parser = TransportParser(city_name="cheboksary_night", base_url="https://buscheb.ru/")
+        parser.run_snapshots(opts.snapshots, opts.interval)
+    else:
+        parser = TransportParser(city_name="cheboksary", base_url="https://buscheb.ru/")
+        parser.run()
