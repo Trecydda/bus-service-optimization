@@ -1,0 +1,14 @@
+# Базовый сценарий (baseline). Все коэффициенты и пороги модели задаются здесь,
+# а не в коде (п. 5.4 задания). Значения будут заполнены на этапах 2–6 плана.
+
+scenario: baseline
+
+simulation:
+  seed: 42
+  n_runs: 1000          # число циклов обслуживания (≥ 1000, п. 6.3)
+  horizon_h: null       # горизонт моделирования, ч
+  warmup_h: null        # период разогрева, ч
+
+graph:
+  nodes_csv: data/nodes.csv
+  edges_csv: data/edges.csv
