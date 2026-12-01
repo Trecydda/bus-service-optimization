@@ -1,0 +1,12 @@
+# Альтернатива 1б: увеличить страховой запас (вопрос «бригада или страховой запас?»).
+# Меняется: точка заказа s и максимум S каждой детали +2 шт. (страховой запас 2 шт.).
+# Неизменно: бригады, депо, место склада, парк, seed, горизонт.
+base: baseline.yaml
+name: alt1b_safety_stock
+
+warehouses:
+  - id: W1
+    stid: 678
+    capacity: 60
+    stock:         {wheel_bus: 10, brake_bus: 8, door_bus: 6, wheel_trolleybus: 6, brake_trolleybus: 6, door_trolleybus: 4, collector: 4}
+    reorder_point: {wheel_bus: 6,  brake_bus: 5, door_bus: 4, wheel_trolleybus: 4, brake_trolleybus: 4, door_trolleybus: 3, collector: 3}

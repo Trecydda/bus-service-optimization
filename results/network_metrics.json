@@ -1,0 +1,58 @@
+{
+  "route_graph": {
+    "nodes": 513,
+    "edges": 625,
+    "components": 2,
+    "bridges": 105,
+    "articulation_points": 103,
+    "avg_clustering": 0.026250812215724496,
+    "avg_degree": 2.4366471734892787
+  },
+  "crew_network": {
+    "nodes": 338,
+    "edges_route": 461,
+    "edges_proximity": 436,
+    "components": 1,
+    "bridges": 24,
+    "articulation_points": 28,
+    "avg_clustering": 0.4828682822765662,
+    "avg_degree": 5.3076923076923075,
+    "diameter_h": 1.1046645915592936,
+    "mean_time_h": 0.31721078012923204,
+    "depot_max_time_h": 0.6083577294546282,
+    "depot_mean_time_h": 0.12862256878445996
+  },
+  "proximity_edges_added": 436,
+  "routes_verified": {
+    "D1": true,
+    "D2": true,
+    "D3": true,
+    "D4": true,
+    "W1": true
+  },
+  "parts_flow": {
+    "parts_per_day": 5.709537391304348,
+    "supply": 30,
+    "demand": {
+      "D1": 6,
+      "D2": 3,
+      "D3": 1,
+      "D4": 3
+    },
+    "capacity": 10,
+    "cost_part_hours": 1.6063821515835912,
+    "edges_used": 31,
+    "check_flow": true
+  },
+  "zones": 9,
+  "best_warehouse_site": {
+    "zone": 1,
+    "stops": 61,
+    "failure_share": 0.19250585324564146,
+    "site": 128,
+    "site_name": "Театр юного зрителя им. М. Сеспеля",
+    "delivery_now_min": 10.372686075135714,
+    "delivery_new_min": 7.909057947838689,
+    "gain_min": 2.4636281272970257
+  }
+}

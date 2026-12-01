@@ -1,0 +1,18 @@
+# Альтернатива 2: второй склад (вопрос «где разместить новый склад?»).
+# Меняется: структура — склад W2 у ост. «Театр юного зрителя» (stid 128): лучшее место
+# по 1-медиане в зоне с наибольшим выигрышем доставки (глава 2).
+# Неизменно: суммарный запас (s и S W1 + W2 = baseline), бригады, депо, парк, seed.
+base: baseline.yaml
+name: alt2_new_warehouse
+
+warehouses:
+  - id: W1
+    stid: 678
+    capacity: 30
+    stock:         {wheel_bus: 4, brake_bus: 3, door_bus: 2, wheel_trolleybus: 2, brake_trolleybus: 2, door_trolleybus: 1, collector: 1}
+    reorder_point: {wheel_bus: 2, brake_bus: 2, door_bus: 1, wheel_trolleybus: 1, brake_trolleybus: 1, door_trolleybus: 0, collector: 0}
+  - id: W2
+    stid: 128
+    capacity: 30
+    stock:         {wheel_bus: 4, brake_bus: 3, door_bus: 2, wheel_trolleybus: 2, brake_trolleybus: 2, door_trolleybus: 1, collector: 1}
+    reorder_point: {wheel_bus: 2, brake_bus: 1, door_bus: 1, wheel_trolleybus: 1, brake_trolleybus: 1, door_trolleybus: 0, collector: 0}

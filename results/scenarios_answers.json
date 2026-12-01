@@ -1,0 +1,260 @@
+{
+  "replications": {
+    "n": 30,
+    "required_mttr": {
+      "baseline": 7,
+      "alt1a_extra_crew": 9,
+      "alt1b_safety_stock": 8,
+      "alt2_new_warehouse": 13,
+      "alt3_stress": 10,
+      "alt3b_stress_safety_stock": 8,
+      "training_C1": 5,
+      "training_C2": 10,
+      "training_C3": 11,
+      "training_C4": 10
+    }
+  },
+  "preferred": "alt1b_safety_stock",
+  "admissible": [
+    "alt1a_extra_crew",
+    "alt1b_safety_stock",
+    "alt2_new_warehouse",
+    "training_C1",
+    "training_C2",
+    "training_C3",
+    "training_C4"
+  ],
+  "q1_crew_vs_stock": {
+    "alt1a_extra_crew": {
+      "cost_per_day": {
+        "diff": 13162.398304721553,
+        "ci": [
+          11121.144174681247,
+          15203.65243476186
+        ],
+        "significant": true
+      },
+      "availability": {
+        "diff": 0.0001215241039343229,
+        "ci": [
+          -1.0605699940860952e-05,
+          0.00025365390780950677
+        ],
+        "significant": false
+      },
+      "mttr_h": {
+        "diff": -0.06474852862534655,
+        "ci": [
+          -0.13288734260123095,
+          0.0033902853505378416
+        ],
+        "significant": false
+      }
+    },
+    "alt1b_safety_stock": {
+      "cost_per_day": {
+        "diff": -17870.565257893315,
+        "ci": [
+          -19356.182941507872,
+          -16384.947574278758
+        ],
+        "significant": true
+      },
+      "availability": {
+        "diff": 0.0011699923992919044,
+        "ci": [
+          0.0010738702097486945,
+          0.0012661145888351142
+        ],
+        "significant": true
+      },
+      "mttr_h": {
+        "diff": -0.598143640528821,
+        "ci": [
+          -0.6480651564727508,
+          -0.5482221245848912
+        ],
+        "significant": true
+      }
+    }
+  },
+  "q2_warehouse": {
+    "alt2": {
+      "cost_per_day": {
+        "diff": -9253.823173804847,
+        "ci": [
+          -10739.371534615922,
+          -7768.274812993772
+        ],
+        "significant": true
+      },
+      "availability": {
+        "diff": 0.0006008969505016911,
+        "ci": [
+          0.0005047955744236286,
+          0.0006969983265797536
+        ],
+        "significant": true
+      }
+    },
+    "best_site": {
+      "site": 128,
+      "site_name": "Театр юного зрителя им. М. Сеспеля"
+    },
+    "control_same_point": {
+      "cost_per_day": 132385.54141805062,
+      "availability": 0.9953391324153242
+    }
+  },
+  "q3_training": {
+    "training_C1": {
+      "diff": -1758.2532958320696,
+      "ci": [
+        -3165.499314944012,
+        -351.00727672012727
+      ],
+      "significant": true
+    },
+    "training_C2": {
+      "diff": 94.75632044145507,
+      "ci": [
+        -1636.5999216839016,
+        1826.1125625668117
+      ],
+      "significant": false
+    },
+    "training_C3": {
+      "diff": -847.1825613127619,
+      "ci": [
+        -2694.7920540714904,
+        1000.4269314459666
+      ],
+      "significant": false
+    },
+    "training_C4": {
+      "diff": -1312.2118449573986,
+      "ci": [
+        -3291.832052393477,
+        667.4083624786799
+      ],
+      "significant": false
+    }
+  },
+  "q3_best": "training_C1",
+  "stress": {
+    "mttr_h": {
+      "diff": 0.45572239418938404,
+      "ci": [
+        0.3821045681218592,
+        0.5293402202569089
+      ],
+      "significant": true
+    },
+    "availability": {
+      "diff": -0.0021263469813581257,
+      "ci": [
+        -0.0022921865389427983,
+        -0.001960507423773453
+      ],
+      "significant": true
+    },
+    "wait_crew_h": {
+      "diff": 0.024367140316783376,
+      "ci": [
+        0.019881999696164554,
+        0.0288522809374022
+      ],
+      "significant": true
+    },
+    "share_wait_part": {
+      "diff": 0.07065702612922721,
+      "ci": [
+        0.06551278429211364,
+        0.07580126796634078
+      ],
+      "significant": true
+    },
+    "crew_util_mean": {
+      "diff": 0.06060885631098339,
+      "ci": [
+        0.05838868806546285,
+        0.06282902455650392
+      ],
+      "significant": true
+    },
+    "crew_util_max": {
+      "diff": 0.05606159058999676,
+      "ci": [
+        0.050993112313027514,
+        0.06113006886696601
+      ],
+      "significant": true
+    },
+    "cost_per_day": {
+      "diff": 32835.20274545145,
+      "ci": [
+        30273.275856324773,
+        35397.12963457812
+      ],
+      "significant": true
+    }
+  },
+  "stress_with_solution": {
+    "mttr_h": {
+      "diff": -0.8924427683739025,
+      "ci": [
+        -0.9831595979992855,
+        -0.8017259387485194
+      ],
+      "significant": true
+    },
+    "availability": {
+      "diff": 0.002111563049706992,
+      "ci": [
+        0.0018916602828047751,
+        0.0023314658166092087
+      ],
+      "significant": true
+    },
+    "wait_crew_h": {
+      "diff": -0.00812135920345927,
+      "ci": [
+        -0.012155948201165823,
+        -0.004086770205752718
+      ],
+      "significant": true
+    },
+    "share_wait_part": {
+      "diff": -0.11469072592616163,
+      "ci": [
+        -0.11859099767847808,
+        -0.11079045417384517
+      ],
+      "significant": true
+    },
+    "crew_util_mean": {
+      "diff": -0.007469678017189106,
+      "ci": [
+        -0.009458957836130773,
+        -0.0054803981982474385
+      ],
+      "significant": true
+    },
+    "crew_util_max": {
+      "diff": -0.0015473024582584446,
+      "ci": [
+        -0.0071334084662572185,
+        0.004038803549740329
+      ],
+      "significant": false
+    },
+    "cost_per_day": {
+      "diff": -32420.271686767537,
+      "ci": [
+        -35817.43620264853,
+        -29023.107170886546
+      ],
+      "significant": true
+    }
+  }
+}

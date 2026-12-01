@@ -1,7 +1,9 @@
 # Сервисная сеть муниципального пассажирского транспорта (г. Чебоксары)
 
 Курсовая работа по дисциплине «Теория графов сервисной логистики»: моделирование и оптимизация
-сервисной сети на основе графовых и марковских моделей.
+сервисной сети на основе графовых и марковских моделей. Граф G — сеть остановок, депо и склада,
+по которой едут ремонтные бригады; граф H — жизненный цикл отказа машины (цепь Маркова);
+дискретно-событийная имитация связывает их и сравнивает стратегии обслуживания.
 
 ## Запуск
 
@@ -12,30 +14,52 @@ pip install -r requirements.txt
 python main.py && python -m pytest
 ```
 
-Пересобрать граф из сырых данных (нужна папка `cheb_data/` от парсера). Машины маршрутов
-из `fleet.excluded_routes` (config/baseline.yaml) в граф не попадают, оторванные от города
-компоненты (> 1 км) удаляются:
+`python main.py` выполняет весь расчёт (~3 мин): сеть G → граф H и аналитика → имитация baseline,
+сверка с аналитикой, стресс → все сценарии → `results/` и рисунки `report/figures/`.
+`python -m pytest` — 74 теста (инварианты, контрольные примеры, крайние случаи).
 
-```bash
-python -m src.graph_builder
-```
+Отдельные этапы:
 
-Сбор сырых данных с buscheb.ru: `python -m src.bus_parser`.
-Ночной снапшот для поиска депо: `python -m src.bus_parser --night --snapshots 10 --interval 60`.
-Таблицы машин из снапшота: `python -m src.snapshot [путь к снапшоту]`.
-Карта графа модели (депо, склад): `python -m src.viz` — сохраняет `results/graph_map.html`
-и открывает её через `http://localhost:8765` (подложка OpenStreetMap не грузится из файла напрямую).
+| Команда | Что делает | Результат |
+|---|---|---|
+| `python -m src.network_analysis` | сеть G: маршруты, поток, характеристики, зоны | `results/network_*`, `results/network_map.html` |
+| `python -m src.markov_analysis` | граф H: Q, π, K_г, MTTR, M/M/c | `results/markov_*`, `results/mmc_crews.csv` |
+| `python -m src.experiments` | имитация baseline, сверка с CTMC, задержки, стресс, чувствительность к запасу | `results/sim_*`, `results/event_log_baseline.csv`, `results/stock_sensitivity.csv` |
+| `python -m src.scenarios` | все сценарии на общих seed, ответы на вопросы | `results/scenarios_summary.csv`, `results/scenarios_diff.csv`, `results/scenarios_answers.json`, `results/scenarios/` |
+| `python -m src.report` | сборка пояснительной записки | `report/Пояснительная_записка.md` и `.docx` |
+| `python -m src.viz` | карта графа на OpenStreetMap через `http://localhost:8765` | `results/graph_map.html` |
+
+Данные (уже лежат в `data/`, пересобирать не нужно):
+
+- `python -m src.graph_builder` — граф из сырых данных `cheb_data/`; машины маршрутов из
+  `fleet.excluded_routes` не попадают, оторванные от города компоненты (> 1 км) удаляются;
+- `python -m src.bus_parser` — сбор данных с buscheb.ru (`--night` — серия снимков для поиска депо);
+- `python -m src.snapshot [путь]` — таблицы машин из снапшота.
+
+## Сценарии
+
+| Файл `config/` | Что меняется относительно baseline |
+|---|---|
+| `baseline.yaml` | все параметры модели с источниками |
+| `alt1a_extra_crew.yaml` | +1 бригада в депо D1 |
+| `alt1b_safety_stock.yaml` | страховой запас: s и S каждой детали +2 шт. |
+| `alt2_new_warehouse.yaml` | второй склад у ост. «Театр юного зрителя», суммарный запас тот же |
+| `alt3_stress.yaml` | стресс: у 30 % автобусов интенсивность отказов ×2 |
+| `alt3b_stress_safety_stock.yaml` | стресс + страховой запас (комбинированное решение) |
+| `training_C1…C4.yaml` | обучение одной бригады: квалификация 1,0 → 1,2 |
+
+Альтернатива наследует baseline (ключ `base:`) и задаёт только отличия.
 
 ## Структура
 
 | Каталог | Содержимое |
 |---|---|
-| `data/` | граф G: `nodes.csv`, `edges.csv`; машины: `vehicles.csv`, `route_fleet.csv` |
-| `config/` | конфигурации сценариев (YAML) |
-| `src/` | графовый, марковский и имитационный модули |
+| `data/` | граф маршрутов `nodes.csv`, `edges.csv`; машины `vehicles.csv`, `route_fleet.csv` |
+| `config/` | конфигурации baseline и альтернатив (YAML) |
+| `src/` | `graph_builder`, `snapshot`, `bus_parser` — данные; `crew_network`, `network_analysis` — граф G; `markov`, `markov_analysis` — граф H; `transitions` — связь G ↔ H; `simulation`, `stats`, `experiments` — имитация; `scenarios` — сценарии; `entities`, `config` — объекты и параметры; `viz`, `report` — рисунки и записка |
 | `tests/` | тесты pytest |
-| `results/` | итоги сценариев (CSV/JSON), сводная таблица KPI |
-| `report/` | пояснительная записка |
+| `results/` | машиночитаемые итоги (CSV/JSON) и сводная таблица KPI `scenarios_summary.csv` |
+| `report/` | пояснительная записка: главы `*.md`, рисунки `figures/`, собранная `Пояснительная_записка.md/.docx` |
 
 ## Словарь данных
 
@@ -70,4 +94,8 @@ python -m src.graph_builder
 
 `data/route_fleet.csv` — `rnum`, `n_vehicles` (машин на маршруте), `type` (преобладающий тип).
 
-Параметры модели и их источники — `config/baseline.yaml`; обоснование — `report/glava1_predmetnaya_oblast.md`.
+`results/scenarios_summary.csv` — по строке на сценарий: среднее KPI и границы 95 % ДИ
+(`<kpi>_lo`, `<kpi>_hi`). KPI: `mttr_h` (ч), `availability` (доля), `wait_crew_h` (ч),
+`share_wait_part` (доля), `crew_util_mean`, `crew_util_max` (доля времени), `cost_per_day` (₽/сут).
+
+Параметры модели и их источники — `config/baseline.yaml`; обоснование — глава 1 записки.

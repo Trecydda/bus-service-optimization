@@ -27,6 +27,7 @@ class SimulationParams:
     horizon_h: float
     warmup_h: float
     confidence: float = 0.95
+    rel_precision: float = 0.05
 
 
 @dataclass
@@ -37,6 +38,9 @@ class NetworkParams:
     proximity_radius_m: float
     circuity: float
     crew_speed_kmh: float
+    cluster_resolution: float = 1.0
+    parts_flow_capacity: int = 10
+    congestion_delay_min: float = 0.0
 
 
 @dataclass
@@ -47,6 +51,8 @@ class FleetParams:
     priority: dict[str, float]
     low_frequency_max_vehicles: int
     excluded_routes: list[str] = field(default_factory=list)   # номера маршрутов вне модели
+    stress: dict = field(default_factory=lambda: {"share": 0.0, "vehicle_type": "bus",
+                                                  "rate_multiplier": 1.0})
 
 
 @dataclass
@@ -223,8 +229,13 @@ def validate(cfg: ScenarioConfig) -> None:
 
     net = cfg.network
     check(net.crew_speed_kmh > 0 and net.circuity >= 1, "скорость > 0, извилистость ≥ 1")
+    check(net.cluster_resolution > 0 and net.parts_flow_capacity > 0,
+          "cluster_resolution > 0, parts_flow_capacity > 0")
 
     check(cfg.fleet.failure_rate_per_h > 0, "λ > 0")
+    st = cfg.fleet.stress
+    check(0 <= st.get("share", 0) <= 1 and st.get("rate_multiplier", 1) > 0
+          and st.get("vehicle_type") in VEHICLE_TYPES, "stress: share в [0; 1], множитель > 0")
     for kind, e in cfg.fleet.priority.items():
         check(E_RANGE[0] <= e <= E_RANGE[1], f"приоритет {kind}={e} вне {E_RANGE}")
 
@@ -269,5 +280,12 @@ def validate(cfg: ScenarioConfig) -> None:
 
 def load_config(path=BASELINE) -> ScenarioConfig:
     cfg = from_dict(read_raw(path))
+    validate(cfg)
+    return cfg
+
+
+def config_with(override: dict, base=BASELINE) -> ScenarioConfig:
+    """Сценарий «базовый + изменения» без отдельного файла (проверки, анализ чувствительности)"""
+    cfg = from_dict(merge_configs(read_raw(base), override))
     validate(cfg)
     return cfg
